@@ -18,8 +18,17 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Regenerate missing Android files
-        run: flutter create . --platforms=android --org com.huangguo --project-name huangguo_vip
+      - name: Recreate Android project from scratch
+        run: |
+          rm -rf android
+          flutter create . --platforms=android --org com.huangguo --project-name huangguo_vip
+
+      - name: Add INTERNET permission and allow http traffic
+        run: |
+          F=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.INTERNET"/>#' $F
+          sed -i 's#<application#<application android:usesCleartextTraffic="true"#' $F
+          cat $F
 
       - name: Flutter pub get
         run: flutter pub get
